@@ -20,6 +20,7 @@ import OnboardingCardRegister from '@/components/onboarding/OnboardingCardRegist
 import OnboardingSingleChoice from '@/components/onboarding/OnboardingSingleChoice.vue';
 import OnboardingThemeChoice from '@/components/onboarding/OnboardingThemeChoice.vue';
 import RuleSliderEditor from '@/components/common/RuleSliderEditor.vue';
+import NotificationAccessNotice from '@/components/common/NotificationAccessNotice.vue';
 import {
   RISK_LABELS,
   TREND_LABELS,
@@ -35,6 +36,12 @@ const settingsStore = useSettingsStore();
 // ── 스텝 추적 ──
 // 1: 카드 등록  2: 업비트 연결 + 2차 인증 수단  3~7: 투자 성향 Q1~Q5  8: 잔돈 규칙
 const TOTAL_STEPS = 8;
+
+// 카드 등록을 마친 직후 알림 접근 고지를 띄운다. 결제 알림을 왜 읽어야 하는지가
+// 가장 잘 와닿는 지점이고, 여기서 허용해야 이후 결제 감지가 동작한다.
+// 별도 스텝으로 만들지 않은 건 스텝 번호가 canProceed/goNext 에 하드코딩되어 있어
+// 중간 삽입이 전체 재배치를 부르기 때문이다. 동의 흐름은 홈·설정과 같은 시트다.
+const noticeOpen = ref(false);
 
 // 부분 완료 유저는 첫 미완료 스텝부터 시작한다.
 function getInitialStep(): number {
@@ -153,8 +160,12 @@ async function goNext() {
     isValidatingProfile.value = false;
   }
 
+  const wasCardStep = step.value === 1;
+
   step.value++;
   errorMsg.value = '';
+
+  if (wasCardStep) noticeOpen.value = true;
 }
 
 function goBack() {
@@ -330,5 +341,7 @@ function handleSubmit() {
         이전
       </button>
     </div>
+
+    <NotificationAccessNotice v-model:open="noticeOpen" />
   </div>
 </template>

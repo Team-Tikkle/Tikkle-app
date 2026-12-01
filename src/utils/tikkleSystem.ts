@@ -23,7 +23,13 @@ export async function isListenerEnabled(): Promise<boolean> {
   }
 }
 
-/** 시스템 알림 접근 설정 화면 열기. */
+/**
+ * 시스템 알림 접근 설정 화면 열기.
+ *
+ * Play 사용자 데이터 정책상 이 화면을 열기 전에 수집 항목·목적을 앱 안에서 알리고
+ * 동의를 받아야 한다. 뷰에서 직접 호출하지 말고 NotificationAccessNotice.vue 를
+ * 띄울 것 — 그 컴포넌트가 유일한 호출자다.
+ */
 export async function openNotificationAccessSettings(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   try { await TikkleSystem.openNotificationAccessSettings() } catch { /* no-op */ }

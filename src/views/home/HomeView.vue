@@ -8,8 +8,9 @@ import { useUpbitMarketStore } from '@/stores/useUpbitMarketStore'
 import { usePortfolioStore } from '@/stores/usePortfolioStore'
 import { useNoticeStore } from '@/stores/useNoticeStore'
 import BottomNav from '@/components/common/BottomNav.vue'
+import NotificationAccessNotice from '@/components/common/NotificationAccessNotice.vue'
 import { coinIconUrl, coinIconFallback } from '@/utils/coin'
-import { isListenerEnabled, openNotificationAccessSettings, isBatteryExempt, requestBatteryExemption } from '@/utils/tikkleSystem'
+import { isListenerEnabled, isBatteryExempt, requestBatteryExemption } from '@/utils/tikkleSystem'
 import type { PortfolioHolding } from '@/types'
 
 const router         = useRouter()
@@ -26,6 +27,8 @@ const pinnedNotice = computed(() => noticeStore.notices.find((n) => n.isPinned) 
 // 재확인한다. 두 배너는 서로 독립적이라 둘 다 꺼져 있으면 둘 다 보인다.
 const listenerDisabled = ref(false)
 const batteryNotExempt = ref(false)
+// 알림 접근 설정은 고지 시트를 거쳐서만 연다 (Play 사용자 데이터 정책)
+const noticeOpen = ref(false)
 let resumeHandle: PluginListenerHandle | null = null
 
 function refreshPermissionBanners() {
@@ -203,7 +206,7 @@ function fmtPrice(n: number): string {
       <button
         v-if="listenerDisabled"
         class="w-full bg-danger-bg rounded-xl px-4 py-3.5 flex items-center gap-3 text-left active:opacity-80"
-        @click="openNotificationAccessSettings()"
+        @click="noticeOpen = true"
       >
         <span class="text-base shrink-0">⚠️</span>
         <span class="flex-1 text-sm text-text-primary leading-relaxed">
@@ -431,5 +434,7 @@ function fmtPrice(n: number): string {
     </div>
 
     <BottomNav />
+
+    <NotificationAccessNotice v-model:open="noticeOpen" />
   </div>
 </template>
