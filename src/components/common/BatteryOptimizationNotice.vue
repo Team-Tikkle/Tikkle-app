@@ -57,15 +57,14 @@ async function handleOpen() {
             <div class="bg-brand-bg rounded-xl p-4 flex flex-col gap-2">
               <span class="text-sm font-semibold text-brand">다음 화면에서</span>
               <div class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm text-brand-300">
-                <span class="font-semibold">모든 앱</span>
-                <span class="text-text-disabled">→</span>
+                <span>목록에서</span>
                 <span class="font-semibold">티끌</span>
                 <span class="text-text-disabled">→</span>
-                <span class="font-semibold">최적화 안 함</span>
+                <span class="font-semibold">제한 없음</span>
               </div>
               <p class="text-xs2 text-text-tertiary leading-relaxed">
-                기기에 따라 메뉴 이름이 달라요. 삼성은 [배터리 → 백그라운드 사용 제한]에
-                있을 수 있어요.
+                기기에 따라 [최적화 안 함]으로 표시되기도 해요. 목록이 가나다순이라
+                아래로 내려야 찾을 수 있어요.
               </p>
             </div>
 
