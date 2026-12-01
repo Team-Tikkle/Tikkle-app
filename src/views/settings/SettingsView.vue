@@ -8,12 +8,12 @@ import { useAsyncAction } from '@/composables/useAsyncAction'
 import { useModalBackHandler } from '@/composables/useAndroidBack'
 import { LEGAL_DOCS, type LegalDocKey } from '@/utils/legal'
 import MarkdownDoc from '@/components/common/MarkdownDoc.vue'
+import NotificationAccessNotice from '@/components/common/NotificationAccessNotice.vue'
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import type { PluginListenerHandle } from '@capacitor/core'
 import {
   isListenerEnabled,
-  openNotificationAccessSettings,
   isBatteryExempt,
   requestBatteryExemption,
   openBatteryOptimizationSettings,
@@ -26,6 +26,8 @@ const userStore = useUserStore()
 // 설정 화면에서 켜고 돌아오는 경우를 위해 앱 복귀(resume) 시 재확인한다.
 const isNativeApp = Capacitor.isNativePlatform()
 const listenerOn  = ref(true)
+// 알림 접근 설정은 고지 시트를 거쳐서만 연다 (Play 사용자 데이터 정책)
+const noticeOpen  = ref(false)
 const batteryOk   = ref(true)
 let resumeHandle: PluginListenerHandle | null = null
 
@@ -193,7 +195,7 @@ useModalBackHandler(showWithdrawalModal, () => { showWithdrawalModal.value = fal
         <!-- 알림 접근 권한 -->
         <button
           class="w-full px-5 py-4 flex items-center justify-between active:bg-surface"
-          @click="openNotificationAccessSettings()"
+          @click="noticeOpen = true"
         >
           <div class="flex flex-col gap-1 text-left">
             <span class="text-base font-medium text-text-primary">알림 접근 권한</span>
@@ -411,5 +413,7 @@ useModalBackHandler(showWithdrawalModal, () => { showWithdrawalModal.value = fal
         </div>
       </Transition>
     </Teleport>
+
+    <NotificationAccessNotice v-model:open="noticeOpen" />
   </div>
 </template>
