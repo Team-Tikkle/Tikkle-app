@@ -9,8 +9,9 @@ import { usePortfolioStore } from '@/stores/usePortfolioStore'
 import { useNoticeStore } from '@/stores/useNoticeStore'
 import BottomNav from '@/components/common/BottomNav.vue'
 import NotificationAccessNotice from '@/components/common/NotificationAccessNotice.vue'
+import BatteryOptimizationNotice from '@/components/common/BatteryOptimizationNotice.vue'
 import { coinIconUrl, coinIconFallback } from '@/utils/coin'
-import { isListenerEnabled, isBatteryExempt, requestBatteryExemption } from '@/utils/tikkleSystem'
+import { isListenerEnabled, isBatteryExempt } from '@/utils/tikkleSystem'
 import type { PortfolioHolding } from '@/types'
 
 const router         = useRouter()
@@ -29,6 +30,8 @@ const listenerDisabled = ref(false)
 const batteryNotExempt = ref(false)
 // 알림 접근 설정은 고지 시트를 거쳐서만 연다 (Play 사용자 데이터 정책)
 const noticeOpen = ref(false)
+// 배터리 최적화도 예외 요청 대신 목록 화면 안내 시트를 거친다
+const batteryNoticeOpen = ref(false)
 let resumeHandle: PluginListenerHandle | null = null
 
 function refreshPermissionBanners() {
@@ -220,7 +223,7 @@ function fmtPrice(n: number): string {
       <button
         v-if="batteryNotExempt"
         class="w-full bg-danger-bg rounded-xl px-4 py-3.5 flex items-center gap-3 text-left active:opacity-80"
-        @click="requestBatteryExemption()"
+        @click="batteryNoticeOpen = true"
       >
         <span class="text-base shrink-0">🔋</span>
         <span class="flex-1 text-sm text-text-primary leading-relaxed">
@@ -436,5 +439,6 @@ function fmtPrice(n: number): string {
     <BottomNav />
 
     <NotificationAccessNotice v-model:open="noticeOpen" />
+    <BatteryOptimizationNotice v-model:open="batteryNoticeOpen" />
   </div>
 </template>
