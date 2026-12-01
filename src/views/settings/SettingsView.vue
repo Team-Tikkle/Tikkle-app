@@ -9,14 +9,13 @@ import { useModalBackHandler } from '@/composables/useAndroidBack'
 import { LEGAL_DOCS, type LegalDocKey } from '@/utils/legal'
 import MarkdownDoc from '@/components/common/MarkdownDoc.vue'
 import NotificationAccessNotice from '@/components/common/NotificationAccessNotice.vue'
+import BatteryOptimizationNotice from '@/components/common/BatteryOptimizationNotice.vue'
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import type { PluginListenerHandle } from '@capacitor/core'
 import {
   isListenerEnabled,
   isBatteryExempt,
-  requestBatteryExemption,
-  openBatteryOptimizationSettings,
 } from '@/utils/tikkleSystem'
 
 const router = useRouter()
@@ -28,6 +27,7 @@ const isNativeApp = Capacitor.isNativePlatform()
 const listenerOn  = ref(true)
 // 알림 접근 설정은 고지 시트를 거쳐서만 연다 (Play 사용자 데이터 정책)
 const noticeOpen  = ref(false)
+const batteryNoticeOpen = ref(false)
 const batteryOk   = ref(true)
 let resumeHandle: PluginListenerHandle | null = null
 
@@ -209,7 +209,7 @@ useModalBackHandler(showWithdrawalModal, () => { showWithdrawalModal.value = fal
         <!-- 배터리 최적화 제외 -->
         <button
           class="w-full px-5 py-4 flex items-center justify-between active:bg-surface"
-          @click="batteryOk ? openBatteryOptimizationSettings() : requestBatteryExemption()"
+          @click="batteryNoticeOpen = true"
         >
           <div class="flex flex-col gap-1 text-left">
             <span class="text-base font-medium text-text-primary">배터리 사용 최적화 제외</span>
@@ -415,5 +415,6 @@ useModalBackHandler(showWithdrawalModal, () => { showWithdrawalModal.value = fal
     </Teleport>
 
     <NotificationAccessNotice v-model:open="noticeOpen" />
+    <BatteryOptimizationNotice v-model:open="batteryNoticeOpen" />
   </div>
 </template>

@@ -7,7 +7,6 @@ interface TikkleSystemPlugin {
   isNotificationListenerEnabled(): Promise<{ enabled: boolean }>
   openNotificationAccessSettings(): Promise<void>
   isIgnoringBatteryOptimizations(): Promise<{ ignoring: boolean }>
-  requestIgnoreBatteryOptimizations(): Promise<void>
   openBatteryOptimizationSettings(): Promise<void>
 }
 
@@ -45,23 +44,14 @@ export async function isBatteryExempt(): Promise<boolean> {
   }
 }
 
-/** 배터리 최적화 예외 시스템 요청 다이얼로그를 띄운다. */
-export async function requestBatteryExemption(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return
-  try { await TikkleSystem.requestIgnoreBatteryOptimizations() } catch { /* no-op */ }
-}
-
 /**
  * 배터리 최적화 앱별 관리 목록 화면을 연다.
- * 이미 예외 적용된 상태에서는 requestBatteryExemption()의 다이얼로그가 아무 UI 없이
- * 바로 닫혀버리므로, 그 경우엔 이 함수로 현재 상태를 눈으로 확인/관리할 수 있게 한다.
+ *
+ * 예외를 직접 요청하는 쪽(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)은 전용 권한이
+ * 필요하고 Play 가 용도를 제한하므로 쓰지 않는다. 목록에서 앱을 직접 찾아야 하니
+ * 뷰에서 직접 부르지 말고 BatteryOptimizationNotice.vue 로 안내를 먼저 띄울 것.
  */
 export async function openBatteryOptimizationSettings(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   try { await TikkleSystem.openBatteryOptimizationSettings() } catch { /* no-op */ }
-}
-
-/** 배터리 최적화 예외가 아직 없다면 시스템 요청 다이얼로그를 띄운다. */
-export async function requestBatteryExemptionIfNeeded(): Promise<void> {
-  if (!(await isBatteryExempt())) await requestBatteryExemption()
 }

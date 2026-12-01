@@ -179,9 +179,8 @@ function handleSubmit() {
       ALL_CATEGORIES.map((category) => ({ category, ruleType: selectedRule.value })),
     );
     userStore.completeOnboarding();
-    // 배터리 최적화 예외 요청 — 리스너가 절전 정책에 의해 죽는 것을 예방 (Phase 2-①)
-    const { requestBatteryExemptionIfNeeded } = await import('@/utils/tikkleSystem');
-    await requestBatteryExemptionIfNeeded();
+    // 배터리 최적화 예외는 여기서 요청하지 않는다. 온보딩이 끝나는 순간 시스템
+    // 설정으로 튕겨나가는 대신, 홈의 배터리 배너가 이어받아 안내 시트를 띄운다.
     router.replace('/');
   });
 }

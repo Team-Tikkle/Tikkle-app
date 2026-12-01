@@ -3,7 +3,6 @@ package com.tikkle.app;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.PowerManager;
 import android.provider.Settings;
 
@@ -58,16 +57,9 @@ public class TikkleSystemPlugin extends Plugin {
         call.resolve(ret);
     }
 
-    @PluginMethod
-    public void requestIgnoreBatteryOptimizations(PluginCall call) {
-        Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-            .setData(Uri.parse("package:" + getContext().getPackageName()));
-        getActivity().startActivity(intent);
-        call.resolve();
-    }
-
-    // 이미 예외 적용된 상태에서는 REQUEST 다이얼로그가 아무 UI 없이 즉시 종료되므로,
-    // 앱 목록에서 현재 상태를 확인/관리할 수 있는 설정 화면을 대신 연다.
+    // 예외를 직접 요청하는 ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 는
+    // REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한을 요구하고 Play 가 용도를 제한한다.
+    // 권한 없이 쓸 수 있는 앱별 관리 목록 화면만 연다.
     @PluginMethod
     public void openBatteryOptimizationSettings(PluginCall call) {
         getActivity().startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
